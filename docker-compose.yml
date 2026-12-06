@@ -1,0 +1,87 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.11.17-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: username
+      RABBITMQ_DEFAULT_PASS: password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - ./Order-Service/enabled_plugins:/etc/rabbitmq/enabled_plugins
+    healthcheck:
+      test: ["CMD", "rabbitmqctl", "status"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+
+  mongodb:
+    image: mongo:8.0.38
+    ports:
+      - "27017:27017"
+
+  order-service:
+    build: ./Order-Service
+    image: andyung123456789/order-service:finalproject
+    ports:
+      - "3000:3000"
+    environment:
+      ORDER_QUEUE_HOSTNAME: rabbitmq
+      ORDER_QUEUE_PORT: "5672"
+      ORDER_QUEUE_USERNAME: username
+      ORDER_QUEUE_PASSWORD: password
+      ORDER_QUEUE_NAME: orders
+      FASTIFY_ADDRESS: 0.0.0.0
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  makeline-service:
+    build: ./Makeline-Service
+    image: andyung123456789/order-service:finalproject
+    ports:
+      - "3001:3001"
+    environment:
+      ORDER_QUEUE_URI: amqp://rabbitmq:5672
+      ORDER_QUEUE_USERNAME: username
+      ORDER_QUEUE_PASSWORD: password
+      ORDER_QUEUE_NAME: orders
+      ORDER_DB_URI: mongodb://mongodb:27017
+      ORDER_DB_NAME: orderdb
+      ORDER_DB_COLLECTION_NAME: orders
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      mongodb:
+        condition: service_started
+    restart: on-failure
+
+  product-service:
+    build: ./Product-Service
+    image: andyung123456789/order-service:finalproject
+    ports:
+      - "3002:3002"
+
+  store-front:
+    build: ./Store-Front
+    image: andyung123456789/order-service:finalproject
+    ports:
+      - "8080:8080"
+    environment:
+      VUE_APP_ORDER_SERVICE_URL: http://order-service:3000/
+      VUE_APP_PRODUCT_SERVICE_URL: http://product-service:3002/
+    depends_on:
+      - order-service
+      - product-service
+
+  employee-service:
+    build: ./Employee-Service
+    image: andyung123456789/order-service:finalproject
+    ports:
+      - "8081:8081"
+    environment:
+      VUE_APP_PRODUCT_SERVICE_URL: http://product-service:3002/
+      VUE_APP_MAKELINE_SERVICE_URL: http://makeline-service:3001/
+    depends_on:
+      - makeline-service
+      - product-service
