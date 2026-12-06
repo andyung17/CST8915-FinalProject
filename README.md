@@ -7,14 +7,15 @@
 
 ---
 
-## Link to Repositories
+## Link to Components
 
-- [Store-Front](https://github.com/andyung17/store-front-L8)
-- [Store-Admin](https://github.com/andyung17/store-admin-L8)
-- [Order-Service](https://github.com/andyung17/order-service-L8)
-- [Product-Service](https://github.com/andyung17/product-service-L8)
-- [Makeline-Service](https://github.com/andyung17/makeline-service-L8)
-- [AI-Service](https://github.com/andyung17/ai-service-L8)
+| Component | Source Code | Docker Hub Image | GitHub Actions Run |
+| :--- | :--- | :--- | :--- |
+| **Store-Front** | [andyung17/Store-Front](https://github.com/andyung17/Store-Front) | [`andyung123456789/store-front:latest`](https://hub.docker.com/r/andyung123456789/store-front) | [Passing Workflow Run](https://github.com/andyung17/Store-Front/actions) |
+| **Employee-Service** | [andyung17/Employee-Service](https://github.com/andyung17/Employee-Service) | [`andyung123456789/employee-service:latest`](https://hub.docker.com/r/andyung123456789/employee-service) | [Passing Workflow Run](https://github.com/andyung17/Employee-Service/actions) |
+| **Order-Service** | [andyung17/Order-Service](https://github.com/andyung17/Order-Service) | [`andyung123456789/order-service:latest`](https://hub.docker.com/r/andyung123456789/order-service) | [Passing Workflow Run](https://github.com/andyung17/Order-Service/actions) |
+| **Product-Service** | [andyung17/Product-Service](https://github.com/andyung17/Product-Service) | [`andyung123456789/product-service:latest`](https://hub.docker.com/r/andyung123456789/product-service) | [Passing Workflow Run](https://github.com/andyung17/Product-Service/actions) |
+| **Makeline-Service** | [andyung17/Makeline-Service](https://github.com/andyung17/Makeline-Service) | [`andyung123456789/makeline-service:latest`](https://hub.docker.com/r/andyung123456789/makeline-service) | [Passing Workflow Run](https://github.com/andyung17/Makeline-Service/actions) |
 
 ---
 
@@ -23,6 +24,8 @@
 ---
 
 ## Design Considerations
+
+- **Scalability**
 
 ---
 
