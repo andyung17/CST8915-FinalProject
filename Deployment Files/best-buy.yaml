@@ -133,9 +133,9 @@ spec:
               value: "mongodb"
             - name: ORDER_DB_URI
               valueFrom:
-                configMapKeyRef:
-                  name: app-config
-                  key: COSMOS_URI
+                secretKeyRef:
+                  name: azure-secrets
+                  key: COSMOS_CONN_STRING
             - name: ORDER_DB_NAME
               valueFrom:
                 configMapKeyRef:
@@ -146,16 +146,22 @@ spec:
                 configMapKeyRef:
                   name: app-config
                   key: ORDER_DB_COLLECTION_NAME
-            - name: ORDER_DB_USERNAME
+            # Analytics events -> Event Hubs (optional: the service runs without them)
+            - name: EH_HOST
               valueFrom:
                 configMapKeyRef:
                   name: app-config
-                  key: COSMOS_ACCOUNT
-            - name: ORDER_DB_PASSWORD
+                  key: EH_HOST
+            - name: EH_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: app-config
+                  key: EH_NAME
+            - name: EH_SENDER_KEY
               valueFrom:
                 secretKeyRef:
                   name: azure-secrets
-                  key: COSMOS_KEY
+                  key: EH_SENDER_KEY
           resources:
             requests:
               cpu: 20m
@@ -352,7 +358,7 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 8081
-              name: employee-service
+              name: employee-ui
           env:
             - name: VUE_APP_PRODUCT_SERVICE_URL
               value: "http://product-service:3002/"

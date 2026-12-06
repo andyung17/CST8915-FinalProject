@@ -1,18 +1,14 @@
-# Non-secret settings shared by the services.
-# Fill in the <placeholders> with your Azure resource NAMES (never keys), then apply once:
-#   kubectl apply -f "Deployment Files/configmap.yaml"
-# Non-secret settings shared by the services
+# Non-secret settings shared by the services (resource NAMES only, never keys).
+# Apply once:  kubectl apply -f "Deployment Files/configmap.yaml"
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: app-config
 data:
-  SB_HOST: "<servicebus-namespace>.servicebus.windows.net"
-  SB_URI: "amqps://<servicebus-namespace>.servicebus.windows.net"
+  SB_HOST: "bestbuy-servicebus.servicebus.windows.net"
+  SB_URI: "amqps://bestbuy-servicebus.servicebus.windows.net"
   ORDER_QUEUE_NAME: "orders"
-  COSMOS_ACCOUNT: "<cosmos-account-name>"
-  # Compare with the connection string in the Azure portal. The makeline-service
-  # README example omits ssl=true, but Cosmos DB requires TLS.
-  COSMOS_URI: "mongodb://<cosmos-account-name>.mongo.cosmos.azure.com:10255/?ssl=true&retryWrites=false"
   ORDER_DB_NAME: "orderdb"
   ORDER_DB_COLLECTION_NAME: "orders"
+  EH_HOST: "bestbuy-eventhub.servicebus.windows.net"
+  EH_NAME: "order-events"

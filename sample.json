@@ -1,0 +1,7 @@
+[
+ {"eventType":"placed","orderid":"1001","customerid":"c1","total":500.00,"itemCount":1,"eventTime":"2026-12-06T21:00:00Z"},
+ {"eventType":"completed","orderid":"1001","customerid":"c1","total":500.00,"itemCount":1,"eventTime":"2026-12-06T21:04:30Z"},
+ {"eventType":"placed","orderid":"1002","customerid":"c2","total":120.00,"itemCount":2,"eventTime":"2026-12-06T21:01:00Z"},
+ {"eventType":"completed","orderid":"1002","customerid":"c2","total":120.00,"itemCount":2,"eventTime":"2026-12-06T21:11:00Z"},
+ {"eventType":"placed","orderid":"1003","customerid":"c3","total":60.00,"itemCount":1,"eventTime":"2026-12-06T21:02:00Z"}
+]

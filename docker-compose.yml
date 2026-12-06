@@ -42,11 +42,12 @@ services:
     ports:
       - "3001:3001"
     environment:
-      ORDER_QUEUE_URI: amqp://rabbitmq:5672
-      ORDER_QUEUE_USERNAME: username
-      ORDER_QUEUE_PASSWORD: password
+      ORDER_QUEUE_URI: amqps://${SB_HOST}
+      ORDER_QUEUE_USERNAME: listener
+      ORDER_QUEUE_PASSWORD: ${SB_LISTENER_KEY}
       ORDER_QUEUE_NAME: orders
-      ORDER_DB_URI: mongodb://mongodb:27017
+      ORDER_DB_API: mongodb
+      ORDER_DB_URI: ${COSMOS_CONN_STRING}
       ORDER_DB_NAME: orderdb
       ORDER_DB_COLLECTION_NAME: orders
     depends_on:
