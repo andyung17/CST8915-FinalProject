@@ -7,6 +7,12 @@
 
 ---
 
+## Demo Video
+
+🎥 [Watch Demo Video]()
+
+---
+
 ## Link to Components
 
 | Component | Source Code | Docker Hub Image | GitHub Actions Run |
@@ -21,11 +27,15 @@
 
 ## Architectural Diagram
 
+![alt text](./Assets/productiondiagram.png)
+
 ---
 
-## Design Considerations
+## Design Considerations / Rationale
 
-- **Scalability**
+- **Azure SQL Database**: For the manager view of the system, to answer certain questions about the store or care about, I wanted to use `Power BI`, but it was deprecated and soon would lose support in 2027. So moved towards using a SQL Database instead to store querie results in tables to answer questions that are important.  
+- **Scalability**:
+- **Managed Services**:
 
 ---
 
@@ -35,7 +45,7 @@
 
 ---
 
-## Setup
+## Deployment Setup
 
 ---
 
@@ -49,5 +59,6 @@ Which products sell the most?
 
 
 ## Acknowledgements
+- AI helped create the `YAML` files
 
 ---
