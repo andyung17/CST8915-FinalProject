@@ -13,6 +13,54 @@
 
 ---
 
+## Starting Point
+[Algonquin Pet Store (On Steroids)](https://github.com/ramymohamed10/26F_CST8915_Lab8)
+- Used each service
+- Tweaked `Store-front` and `product-service` to include electronics instead
+- Changed `Store-admin` to `Employee-service` and changed logos
+- Changed `Makeline-service` to handle EventHubs
+- Added Github Actions to each repositories with the respective `yaml` file
+
+## Deployments
+
+- [ConfigMap](./Deployment%20Files/configmap.yaml)
+- [Secret example](./Deployment%20Files/secret.example.yaml)
+- [store-front](./Deployment%20Files/store-front.yaml)
+- [order-service](./Deployment%20Files/order-service.yaml)
+- [makeline-service](./Deployment%20Files/makeline-service.yaml)
+- [product-service](./Deployment%20Files/product-service.yaml)
+- [employee-service](./Deployment%20Files/employee-service.yaml)
+- [best-buy.yaml (combined, convenience/demo only)](./best-buy.yaml)
+
+## Repository Structure
+
+```text
+CST8915-FinalProject/
+├── README.md
+├── Deployment Files/
+│   ├── configmap.yaml
+│   ├── secret.example.yaml (placeholder values)
+│   ├── store-front.yaml        
+│   ├── order-service.yaml
+│   ├── makeline-service.yaml
+│   ├── product-service.yaml
+│   └── employee-service.yaml
+└── best-buy.yaml    # combined manifes (convenience/demo only)
+
+Component repos (each independently built and deployed)
+├── store-front/
+│   ├── Dockerfile
+│   ├── src/ ...
+│   ├── k8s/store-front.yaml
+│   └── .github/workflows/store-front.yml
+├── order-service/                   (same layout)
+├── makeline-service/                (same layout)
+├── product-service/                 (same layout)
+└── employee-service/                (same layout)
+```
+
+- Important to note there are separate `.yaml` files for each service in addition to `best-buy.yaml` because each GitHub Actions pipeline deploys only its own service. This keeps the five components independently deployable. The `best-buy.yaml` is the combined version for installing the whole app with one command (convenience/demo only and not applicable to a real use case for this setup).
+
 ## Link to Components
 
 | Component | Source Code | Docker Hub Image | GitHub Actions Run |
@@ -50,6 +98,10 @@
 ---
 
 ## Tradeoffs Considered
+- **AKS**: Two nodes cost more than one but wanted to keep the store running and having an extra node in place in case one restarts
+- **Cosmos DB M10**: Cost more than serverless, but gives a managed `MongoDB` compatible database
+- **Region**: Belgium Central for AKS because of the subscription restriction.
+- **Analytics**: Event Hubs + Stream Analytics add cost and complexity, but they keep analytics off the live order path. Event Hubs outages do not stop orders from being processed.
 
 ## Cost
 

@@ -1,3 +1,5 @@
+# Combined version of all yaml files but each was deployed seperately
+
 # Deployment for Order Service
 apiVersion: apps/v1
 kind: Deployment
