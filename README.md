@@ -30,7 +30,7 @@
 - [makeline-service](./Deployment%20Files/makeline-service.yaml)
 - [product-service](./Deployment%20Files/product-service.yaml)
 - [employee-service](./Deployment%20Files/employee-service.yaml)
-- [best-buy.yaml (combined, convenience/demo only)](./best-buy.yaml)
+- [best-buy.yaml (combined, convenience/demo only)](./Deployment%20Files/best-buy.yaml)
 
 - Important to note there are separate `.yaml` files for each service in addition to `best-buy.yaml` because each GitHub Actions pipeline deploys only its own service. This keeps the five components independently deployable. The `best-buy.yaml` is the combined version for installing the whole app with one command (convenience/demo only and not applicable to a real use case for this setup).
 
@@ -48,6 +48,9 @@ CST8915-FinalProject/
 │   ├── product-service.yaml
 │   └── employee-service.yaml
 └── best-buy.yaml    # combined manifes (convenience/demo only)
+└── docker-compose.yml    # local testing
+└── .gitignore
+└── sample.json # Sample input for Azure Stream Analytics to test
 
 Component repos (each independently built and deployed)
 ├── store-front/
