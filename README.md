@@ -52,7 +52,7 @@
 | Public IPs and load balancer | Belgium Central | Standard LB, 3 public IPs (2 front-end Services + 1 outbound) | 730 h | `$0.00573/hour` + `$0.036/hour` | `$4.1829` + `$26.28` = `$30.4630` per month |
 | Azure DocumentDB (Cosmos DB for MongoDB vCore) | Canada Central | M10 (1 vCore, 2 GiB RAM), 128 GiB storage, no HA | 730 h | `$0.028/hour` per hour + `$0.0288/hour` for storage | `$41.032` per month |
 | Azure Service Bus | Canada Central | Basic, 1 queue (`orders`) | about 2 million operations | `$0.072` per million | `$0.144` per month |
-| Azure Event Hubs | Canada Central | Standard, 1 throughput unit | 730 h, 20,000 events (0.02 million) | `$0.043` per TU-hour + `$0.041` per million events | `$31.39` per month |
+| Azure Event Hubs | Canada Central | Standard, 1/3 throughput unit | 730 h, 20,000 events (0.02 million) | `$0.043` per TU-hour + `$0.041` per million events | `$31.39` per month |
 | Azure Stream Analytics | Canada Central | Standard, 1/3 streaming unit | 730 h (job always running) | `$0.540` per SU-hour (730 h × 1/3 SU = 243.3 SU-hours) | `$131.40` per month |
 | Azure SQL Database | Canada Central | DTU model, Basic (5 DTU, 2 GB) | 730 h | `$0.0097 per hour` | `$7.10` per month |
 | **Total** | | | | | **`398.70`** per month |
@@ -61,7 +61,7 @@
 - AKS: 
 - CosmosDB (M10, 128GiB): Enough sizing for 10,000 orders per month to get started and get increase storage as more orders accumulate
 - Service Bus (Basic): One queue with a basic tier is sufficient for this scenario
-- Event Hubs (Standard, 1 Throughput Unit): 
+- Event Hubs (Standard, 1/3 Throughput Unit): 
 - Stream Analytics ( 1 Streaming Unit):
 - Azure SQL Database (Basic): 
 
