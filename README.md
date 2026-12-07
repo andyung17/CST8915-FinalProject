@@ -33,14 +33,23 @@
 
 ## Design Considerations / Rationale
 
-- **Azure SQL Database**: For the manager view of the system, to answer certain questions about the store or care about, I wanted to use `Power BI`, but it was deprecated and soon would lose support in 2027. So moved towards using a SQL Database instead to store query results in tables to answer questions that are important. Although an extra service compared to strictly writing to Blob Storage, easier to query results to answer questionss
+- **Azure SQL Database**: For the manager view of the system, to answer certain questions about the store or care about, I wanted to use `Power BI`, but it was deprecated and soon would lose support in 2027. So moved towards using a SQL Database instead to store query results in tables to answer questions that are important. Although an extra service compared to strictly writing to Blob Storage, easier to query results to answer questions
 - **AKS**: Hosts and orchestrates the containers and can adjust to workload/traffic. It gives higher configuration overhead compared to other Azure services such as `Azure Container Apps`, it does provide greater control over the orchestration, and scaling of the pods when we want to handle greater workloads in the future.
 - **Azure CosmosDB**: Stores processed orders as JSON documents. It does lack table joings and has higher request unit cost to `Azure SQL Database`, order records are self-contained, does not depend on other tables, and the schema is flexible, that allows horizontal scaling as order volumes accumulate.  
 - **Azure Service Bus**: It decouples `Order-Service` and `Makeline-Service` by queueing orders asynchronously. It does have lower throughput compared to a replacement like `Azure Event Hubs`, it provides FIFO which is important for customer order fulfillments.
 - **Azure Stream Analytics**: It consumes the events from `Azure Event Hubs` and transforms them in real time before outputting it to `Azure Stream Analytics`. `Azure Stream Analytics` fits better here due to the SQL-like query syntax that makes filtering and obtaining findings much easier for the manager. 
-- **Azure Eventhubs**: It ingest events published from `Makeline-Service` that enable downstream analytics. It does lack durability and deliery compared to `Azure Service Bus`, but does provide handle higher volumes of data that is important to analyze the customer orders for the manager.
+- **Azure Eventhubs**: It ingest events published from `Makeline-Service` that enable downstream analytics. It does lack durability and deliery compared to `Azure Service Bus`, but does provide handle higher volumes of data that is important to analyze the customer orders for the manager. This lets the manager view order analytics without affecting the live order flow of the application.
+
+- **Scalability**: Cloud services can scale on their own (up or down)
+- **Decoupling**: Queue allows no orders are lost if the services' are restarted
+- **Right Tools**: Stream Analytics reads Event Hub, and gives the manager a table via Azure SQL Database
+- **Configuration**: No keys or secrets are stored in the repos and are in ConfigMap or Kubernetes Secrets
+- **Self-healing**: Kubernetes restarts a pod if it not working correctly
+- **Deployments**: Each service has its own container and uses its own GitHub Actions so each service can be changed and deployed
 
 ---
+
+## Tradeoffs Considered
 
 ## Cost
 
@@ -57,13 +66,14 @@
 | Azure SQL Database | Canada Central | DTU model, Basic (5 DTU, 2 GB) | 730 h | `$0.0097 per hour` | `$7.10` per month |
 | **Total** | | | | | **`398.70`** per month |
 
-**Why?**
-- AKS: 
-- CosmosDB (M10, 128GiB): Enough sizing for 10,000 orders per month to get started and get increase storage as more orders accumulate
+**Tiering and Specifications**
+
+- AKS (Standard_D2as_v4): Chose `Belgium_Central` due to region restriction instead of `Canada_Central`. Two worker nodes is small enough to run five services with an extra node if one restarts.
+- CosmosDB (M10, 128GiB): Enough sizing for 10,000 orders per month to get started, and storage can be increased as more orders accumulate
 - Service Bus (Basic): One queue with a basic tier is sufficient for this scenario
-- Event Hubs (Standard, 1/3 Throughput Unit): 
-- Stream Analytics ( 1 Streaming Unit):
-- Azure SQL Database (Basic): 
+- Event Hubs (Standard, 1 Throughput Unit): Standard is the lowest tier and supports the amount of orders per month
+- Stream Analytics ( 1/3 Streaming Unit): Smallest size that is needed to join the placed and completed events of the 10,000 orders per month
+- Azure SQL Database (Basic): Cheapest tier that is enough to store the small amount of hourly summary in the query
 
 **Cost Saving Strategies**
 - Reserving storage
@@ -276,10 +286,27 @@ JOIN completed
 
 "How long does it take our employees to fulfill an order, and how does that change through the day?"
 
+```sql
+SELECT
+    DATEPART(hour, CompletedAt) AS HourOfDay,
+    COUNT(*)                    AS OrdersFulfilled,
+    AVG(FulfillmentSecs)        AS AvgFulfillmentSecs,
+    MAX(FulfillmentSecs)        AS SlowestSecs,
+    SUM(OrderTotal)             AS Revenue
+FROM dbo.OrderFulfillment
+GROUP BY DATEPART(hour, CompletedAt)
+ORDER BY HourOfDay;
+```
+
+Using Azure SQL Database allows the manager view the fullfillment (average, slowest) to know how the customers are being processed and if more employees need to be added
+
+![Azure SQL Database](./Assets/table.png)
+
 ---
 
 ## Troubleshooting
 - Had some errors getting the query to work in ASA
+  - Was able to get it to work with AI later
 
 ## Sources
 - Class Notes
