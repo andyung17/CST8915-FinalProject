@@ -135,7 +135,7 @@ Component repos (each independently built and deployed)
 
 ## Deployment Setup
 
-**Setup**
+**Login and Setup**
 ```bash
 az login
 
@@ -198,6 +198,8 @@ az documentdb mongocluster firewall-rule create \
 az documentdb mongocluster list-connection-strings --cluster-name $COSMOS --resource-group $RG   
 ```
 
+The connection string contains `<user>` and `<password>` placeholders. Replace them with cosmosadmin and the password entered above before using it in the Secret.
+
 **AKS**
 ```bash
 # Standard command
@@ -212,28 +214,7 @@ az aks nodepool add
 az aks get-credentials --resource-group $RG --name $AKS
 ```
 
-**Apply Config & Secrets & Best Buy YAML**
-```bash
-kubectl apply -f "Deployment Files/configmap.yaml"
-
-SB_SENDER_KEY=$(az servicebus namespace authorization-rule keys list --name sender --namespace-name $SB --resource-group $RG --query primaryKey -o tsv)
-SB_LISTENER_KEY=$(az servicebus namespace authorization-rule keys list --name listener --namespace-name $SB --resource-group $RG --query primaryKey -o tsv)
-
-# Replace placeholder with the value
-COSMOS_CONN_STRING=<Placeholder>
-
-kubectl create secret generic azure-secrets \
-  --from-literal=SB_SENDER_KEY="$SB_SENDER_KEY" \
-  --from-literal=SB_LISTENER_KEY="$SB_LISTENER_KEY" \
-  --from-literal=COSMOS_CONN_STRING="$COSMOS_CONN_STRING"
-
-# Check Values to see if populated
-kubectl describe secret azure-secrets
-
-kubectl apply -f "Deployment Files/best-buy.yaml"
-```
-
-**Event Hub & Stream Analytics**
+**Event Hub**
 ```bash
 az provider register --namespace Microsoft.EventHub
 az provider register --namespace Microsoft.StreamAnalytics
@@ -252,14 +233,18 @@ az eventhubs eventhub authorization-rule create -g $RG --namespace-name bestbuy-
 read -rs SQL_PW; echo; echo ${#SQL_PW}
 az sql server create -g $RG -n bestbuy-sql -l $LOC -u sqladmin -p "$SQL_PW"
 az sql db create -g $RG -s bestbuy-sql -n orderanalytics --edition Basic
+
 az sql server firewall-rule create -g $RG -s bestbuy-sql -n AllowAzure \
   --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
 
 # Add IP address to access
-
+az sql server firewall-rule create -g $RG -s $SQLSRV -n MyIP \
+  --start-ip-address <your-public-ip> --end-ip-address <your-public-ip>
 ```
 
 **Create Table in Azure SQL Database**
+
+Run in the portal
 ```sql
 CREATE TABLE dbo.OrderFulfillment (
     OrderId          NVARCHAR(50)   NOT NULL,
@@ -276,32 +261,59 @@ CREATE CLUSTERED INDEX IX_OrderFulfillment_CompletedAt ON dbo.OrderFulfillment (
 SELECT * FROM dbo.OrderFulfillment;
 ```
 
-**Setting up Connections**
+**Apply Config, Secrets & Service YAMLs**
 ```bash
-EH_SENDER_KEY=$(az eventhubs eventhub authorization-rule keys list -g $RG \
-  --namespace-name bestbuy-eventhub --eventhub-name order-events \
-  -n sender --query primaryKey -o tsv)
-echo ${#EH_SENDER_KEY}        # should be ~44
+# Wait until this prints Succeeded
+az aks show --resource-group $RG --name $AKS --query provisioningState -o tsv
 
-kubectl patch secret azure-secrets \
-  -p "{\"stringData\":{\"EH_SENDER_KEY\":\"$EH_SENDER_KEY\"}}"
-kubectl describe secret azure-secrets    # EH_SENDER_KEY should show ~44 bytes
+az aks get-credentials --resource-group $RG --name $AKS
 
 kubectl apply -f "Deployment Files/configmap.yaml"
 
-az eventhubs eventhub authorization-rule create -g bestbuy-rg \
-  --namespace-name bestbuy-eventhub --eventhub-name order-events \
-  -n asa-listener --rights Listen
-  
+SB_SENDER_KEY=$(az servicebus namespace authorization-rule keys list --name sender --namespace-name $SB --resource-group $RG --query primaryKey -o tsv)
+SB_LISTENER_KEY=$(az servicebus namespace authorization-rule keys list --name listener --namespace-name $SB --resource-group $RG --query primaryKey -o tsv)
+EH_SENDER_KEY=$(az eventhubs eventhub authorization-rule keys list -g $RG \
+  --namespace-name $EH --eventhub-name order-events \
+  --authorization-rule-name sender --query primaryKey -o tsv)
+echo ${#EH_SENDER_KEY}        # should be ~44
+
+# Replace placeholder with the value (full connection string with the real user and password)
+COSMOS_CONN_STRING=<Placeholder>
+
+kubectl create secret generic azure-secrets \
+  --from-literal=SB_SENDER_KEY="$SB_SENDER_KEY" \
+  --from-literal=SB_LISTENER_KEY="$SB_LISTENER_KEY" \
+  --from-literal=COSMOS_CONN_STRING="$COSMOS_CONN_STRING" \
+  --from-literal=EH_SENDER_KEY="$EH_SENDER_KEY"
+
+# Check Values to see if populated (EH_SENDER_KEY should be ~44 bytes)
+kubectl describe secret azure-secrets
+
+for f in store-front order-service makeline-service product-service employee-service; do
+  kubectl apply -f "Deployment Files/$f.yaml"
+done
 ```
+
+**Verify the Deployment**
+
+```bash
+kubectl get pods                
+kubectl get svc                  
+```
+Open the store front's EXTERNAL-IP in a browser to place an order and the employee portal to fullfill it
+
 
 **Create Stream Analytics Job**
 
 Setup the analytics job
 ![setup](./Assets/setup.png)
 
-Add an input
+
+Add an input (Event Hubs, hub order-events, consumer group $Default, JSON / UTF-8, shared access policy asa-listener, alias eh-input) input
+
 ![input](./Assets/input.png)
+
+Add an output (Azure SQL Database orderanalytics, SQL authentication as sqladmin, table dbo.OrderFulfillment, alias sql-output) output
 
 ![output](./Assets/output.png)
 
@@ -331,6 +343,43 @@ JOIN completed
   ON placed.orderid = completed.orderid
  AND DATEDIFF(minute, placed, completed) BETWEEN 0 AND 60
 ```
+
+**Test the Analytics End to End**
+```bash
+docker run -it --rm mongo:7 mongosh "$COSMOS_CONN_STRING"
+
+use orderdb
+db.orders.find().pretty()
+```
+
+Check the Azure SQL Server for the results
+```
+SELECT OrderId, CustomerId, PlacedAt, CompletedAt, FulfillmentSecs, OrderTotal, ItemCount
+FROM dbo.OrderFulfillment
+ORDER BY CompletedAt;
+
+-- Orders fulfilled per hour (UTC)
+SELECT
+    DATEPART(hour, CompletedAt) AS HourOfDay,
+    COUNT(*)                    AS OrdersFulfilled,
+    AVG(FulfillmentSecs)        AS AvgFulfillmentSecs,
+    MAX(FulfillmentSecs)        AS SlowestSecs,
+    SUM(OrderTotal)             AS Revenue
+FROM dbo.OrderFulfillment
+GROUP BY DATEPART(hour, CompletedAt)
+ORDER BY HourOfDay;
+```
+
+**CI/CD (GitHub Actions)**
+
+Each service has its own repository and workflow that builds the image, pushes it to Docker Hub and deploys only that service, using the manifest in that repo's `k8s/` folder. The same manifests are kept in [`Deployment Files/`](./Deployment%20Files/) in this repo for the initial deployment above. Each repo, adding the necessary secrets for it to push to docker hub and AKS. 
+
+
+| Secret | Value |
+| --- | --- |
+| `DOCKERHUB_USERNAME` | Docker Hub username |
+| `DOCKERHUB_TOKEN` | Docker Hub access token |
+| `KUBE_CONFIG` | Output of `kubectl config view --raw --minify` for the AKS cluster |
 
 ---
 
