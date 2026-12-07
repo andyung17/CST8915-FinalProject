@@ -306,6 +306,7 @@ Open the store front's EXTERNAL-IP in a browser to place an order and the employ
 **Create Stream Analytics Job**
 
 Setup the analytics job
+
 ![setup](./Assets/setup.png)
 
 
@@ -352,7 +353,7 @@ use orderdb
 db.orders.find().pretty()
 ```
 
-Check the Azure SQL Server for the results
+Check the Azure SQL Server in Azure Portal for the results
 
 **CI/CD (GitHub Actions)**
 
