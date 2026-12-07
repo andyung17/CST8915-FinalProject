@@ -49,13 +49,13 @@
 | Service | Region | Tier / size | Usage assumption | Unit price (CAD) | Monthly cost (CAD) |
 | --- | --- | --- | --- | --- | --- |
 | AKS worker nodes | Belgium Central | 2 x `Standard_D2as_v4` | 730 h each | `$0.2152` per hour | `$157.1672` per month |
-| Public IPs and load balancer | Belgium Central | Standard LB, 3 public IPs (2 front-end Services + 1 outbound) | 730 h | `__` | `__` |
+| Public IPs and load balancer | Belgium Central | Standard LB, 3 public IPs (2 front-end Services + 1 outbound) | 730 h | `$0.00573/hour` + `$0.036/hour` | `$4.1829` + `$26.28` = `$30.4630` per month |
 | Azure DocumentDB (Cosmos DB for MongoDB vCore) | Canada Central | M10 (1 vCore, 2 GiB RAM), 128 GiB storage, no HA | 730 h | `$0.028/hour` per hour + `$0.0288/hour` for storage | `$41.032` per month |
 | Azure Service Bus | Canada Central | Basic, 1 queue (`orders`) | about 2 million operations | `$0.072` per million | `$0.144` per month |
-| Azure Event Hubs | Canada Central | Standard, 1 throughput unit | 730 h, 20,000 events (0.02 million) | `__` per TU-hour + `__` per million events | `__` |
-| Azure Stream Analytics | Canada Central | Standard, 1 streaming unit | 730 h (job always running) | `__` per SU-hour | `__` |
-| Azure SQL Database | Canada Central | DTU model, Basic (5 DTU, 2 GB) | 730 h | `__` | `__` |
-| **Total** | | | | | **`__`** |
+| Azure Event Hubs | Canada Central | Standard, 1 throughput unit | 730 h, 20,000 events (0.02 million) | `$0.043` per TU-hour + `$0.041` per million events | `$31.39` per month |
+| Azure Stream Analytics | Canada Central | Standard, 1/3 streaming unit | 730 h (job always running) | `$0.540` per SU-hour (730 h × 1/3 SU = 243.3 SU-hours) | `$131.40` per month |
+| Azure SQL Database | Canada Central | DTU model, Basic (5 DTU, 2 GB) | 730 h | `$0.0097 per hour` | `$7.10` per month |
+| **Total** | | | | | **`398.70`** per month |
 
 **Why?**
 - AKS: 
@@ -287,6 +287,9 @@ JOIN completed
 - https://azure.microsoft.com/en-us/pricing/details/kubernetes-service/
 - https://azure.microsoft.com/en-us/pricing/details/cosmos-db/autoscale-provisioned/
 - https://azure.microsoft.com/en-us/pricing/details/service-bus/
+- https://azure.microsoft.com/en-us/pricing/details/event-hubs/
+- https://azure.microsoft.com/en-us/pricing/details/ip-addresses/
+- https://azure.microsoft.com/en-us/pricing/details/load-balancer/
 
 ---
 
