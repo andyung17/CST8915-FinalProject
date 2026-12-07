@@ -9,7 +9,7 @@
 
 ## Demo Video
 
-🎥 [Watch Demo Video]()
+🎥 [Watch Demo Video](https://youtu.be/EZyWg6ebx6A)
 
 ---
 
