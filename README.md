@@ -18,7 +18,7 @@
 - Used each service
 - Tweaked `Store-front` and `product-service` to include electronics instead
 - Changed `Store-admin` to `Employee-service` and changed logos
-- Changed `Makeline-service` to handle EventHubs
+- Changed `Makeline-service` to record placed and completed timestamps and send order events to Azure Event Hubs
 - Added Github Actions to each repositories with the respective `yaml` file
 
 ## Deployments
@@ -31,6 +31,8 @@
 - [product-service](./Deployment%20Files/product-service.yaml)
 - [employee-service](./Deployment%20Files/employee-service.yaml)
 - [best-buy.yaml (combined, convenience/demo only)](./best-buy.yaml)
+
+- Important to note there are separate `.yaml` files for each service in addition to `best-buy.yaml` because each GitHub Actions pipeline deploys only its own service. This keeps the five components independently deployable. The `best-buy.yaml` is the combined version for installing the whole app with one command (convenience/demo only and not applicable to a real use case for this setup).
 
 ## Repository Structure
 
@@ -59,17 +61,15 @@ Component repos (each independently built and deployed)
 └── employee-service/                (same layout)
 ```
 
-- Important to note there are separate `.yaml` files for each service in addition to `best-buy.yaml` because each GitHub Actions pipeline deploys only its own service. This keeps the five components independently deployable. The `best-buy.yaml` is the combined version for installing the whole app with one command (convenience/demo only and not applicable to a real use case for this setup).
-
 ## Link to Components
 
 | Component | Source Code | Docker Hub Image | GitHub Actions Run |
 | :--- | :--- | :--- | :--- |
-| **Store-Front** | [andyung17/Store-Front](https://github.com/andyung17/Store-Front) | [`andyung123456789/store-front:latest`](https://hub.docker.com/r/andyung123456789/store-front) | [Passing Workflow Run](https://github.com/andyung17/Store-Front/actions) |
-| **Employee-Service** | [andyung17/Employee-Service](https://github.com/andyung17/Employee-Service) | [`andyung123456789/employee-service:latest`](https://hub.docker.com/r/andyung123456789/employee-service) | [Passing Workflow Run](https://github.com/andyung17/Employee-Service/actions) |
-| **Order-Service** | [andyung17/Order-Service](https://github.com/andyung17/Order-Service) | [`andyung123456789/order-service:latest`](https://hub.docker.com/r/andyung123456789/order-service) | [Passing Workflow Run](https://github.com/andyung17/Order-Service/actions) |
-| **Product-Service** | [andyung17/Product-Service](https://github.com/andyung17/Product-Service) | [`andyung123456789/product-service:latest`](https://hub.docker.com/r/andyung123456789/product-service) | [Passing Workflow Run](https://github.com/andyung17/Product-Service/actions) |
-| **Makeline-Service** | [andyung17/Makeline-Service](https://github.com/andyung17/Makeline-Service) | [`andyung123456789/makeline-service:latest`](https://hub.docker.com/r/andyung123456789/makeline-service) | [Passing Workflow Run](https://github.com/andyung17/Makeline-Service/actions) |
+| **Store-Front** | [andyung17/Store-Front](https://github.com/andyung17/Store-Front) | [`andyung123456789/store-front:latest`](https://hub.docker.com/r/andyung123456789/store-front) | [Passing Workflow Run](https://github.com/andyung17/Store-Front/actions/runs/47713982579) |
+| **Employee-Service** | [andyung17/Employee-Service](https://github.com/andyung17/Employee-Service) | [`andyung123456789/employee-service:latest`](https://hub.docker.com/r/andyung123456789/employee-service) | [Passing Workflow Run](https://github.com/andyung17/Employee-Service/actions/runs/47713755533) |
+| **Order-Service** | [andyung17/Order-Service](https://github.com/andyung17/Order-Service) | [`andyung123456789/order-service:latest`](https://hub.docker.com/r/andyung123456789/order-service) | [Passing Workflow Run](https://github.com/andyung17/Order-Service/actions/runs/47712767202) |
+| **Product-Service** | [andyung17/Product-Service](https://github.com/andyung17/Product-Service) | [`andyung123456789/product-service:latest`](https://hub.docker.com/r/andyung123456789/product-service) | [Passing Workflow Run](https://github.com/andyung17/Product-Service/actions/runs/47714190769) |
+| **Makeline-Service** | [andyung17/Makeline-Service](https://github.com/andyung17/Makeline-Service) | [`andyung123456789/makeline-service:latest`](https://hub.docker.com/r/andyung123456789/makeline-service) | [Passing Workflow Run](https://github.com/andyung17/Makeline-Service/actions/runs/47733441998) |
 
 ---
 
@@ -353,22 +353,6 @@ db.orders.find().pretty()
 ```
 
 Check the Azure SQL Server for the results
-```
-SELECT OrderId, CustomerId, PlacedAt, CompletedAt, FulfillmentSecs, OrderTotal, ItemCount
-FROM dbo.OrderFulfillment
-ORDER BY CompletedAt;
-
--- Orders fulfilled per hour (UTC)
-SELECT
-    DATEPART(hour, CompletedAt) AS HourOfDay,
-    COUNT(*)                    AS OrdersFulfilled,
-    AVG(FulfillmentSecs)        AS AvgFulfillmentSecs,
-    MAX(FulfillmentSecs)        AS SlowestSecs,
-    SUM(OrderTotal)             AS Revenue
-FROM dbo.OrderFulfillment
-GROUP BY DATEPART(hour, CompletedAt)
-ORDER BY HourOfDay;
-```
 
 **CI/CD (GitHub Actions)**
 
@@ -423,5 +407,6 @@ Using Azure SQL Database allows the manager view the fullfillment (average, slow
 
 ## Acknowledgements
 - AI helped create the `YAML` files
+- AI helped create the text tree structure for repo section
 - AI helped create the CLI commands to create Azure services
 - AI helped create tables to formulate cost
